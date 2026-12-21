@@ -5,14 +5,9 @@ metrics, security-check results and authentication events over authenticated HTT
 FastAPI backend; a worker evaluates alert rules; a React dashboard shows fleet health, security
 findings, events and alerts.
 
-> **Status: 1.0.0, feature-complete portfolio project.** Built in three reviewed batches:
-> monitoring and alerting, security functionality, then evaluation and finalisation. See
-> [docs/PROGRESS.md](docs/PROGRESS.md) and the measured results in
-> [docs/EVALUATION.md](docs/EVALUATION.md).
->
-> Developed with AI assistance (ChatGPT as reviewer, Claude as implementation engineer) under
-> the direction of the project owner, who tests, approves and is responsible for every change.
-> All screenshots show **simulated** agents (addresses from the IETF documentation ranges).
+**Version 1.0.0** · [Evaluation results](docs/EVALUATION.md) · [Release validation](docs/PROGRESS.md)
+
+Screenshots show simulated agents using addresses from the IETF documentation ranges.
 
 ![Security posture](docs/screenshots/security.png)
 
@@ -65,7 +60,7 @@ latency and throughput with 1/5/10 simulated agents, detection delay and correct
 controlled cases), outage recovery, storage growth and real-agent overhead. Raw results are in
 `evaluation/results/`.
 
-| Measured (2 vCPU workspace, Caddy TLS + 1 uvicorn process + PostgreSQL 16) | Result |
+| Measured (2-vCPU test environment, Caddy TLS + 1 uvicorn process + PostgreSQL 16) | Result |
 |---|---|
 | Ingest latency, 10 agents, realistic load | p95 18.6 ms, 0 errors |
 | Ingest throughput ceiling | ≈ 150 requests/s (one API process) |
@@ -78,7 +73,7 @@ controlled cases), outage recovery, storage growth and real-agent overhead. Raw 
 ## Architecture
 
 ```
- Ubuntu 24.04 host                           Docker Compose (laptop)
+ Ubuntu 24.04 host                           Docker Compose deployment
  cloudguard-agent (user "cloudguard")        caddy :8443 ─┬─ /api ─▶ backend (FastAPI) ─┐
   ├ metrics every 30 s     ──HTTPS + key──▶               └─ /    ─▶ dashboard (static)  ├─ postgres
   ├ 6 checks every 15 min                    worker: alert rules every 15 s, retention ──┘
@@ -95,7 +90,7 @@ Details: [architecture](docs/ARCHITECTURE.md) · [threat model](docs/THREAT_MODE
 ## Upgrading an existing installation (Windows PowerShell)
 
 Your database volume, `.env`, users, servers, keys, metrics and alerts are kept. Database changes
-are additive (migration `0002` came with Batch 2; 1.0.0 adds none). Docker volumes belong to the Compose project name
+are additive (migration `0002` was introduced in 0.2.0; 1.0.0 adds none). Docker volumes belong to the Compose project name
 (`cloudguard`), not to the folder, so they survive the code update.
 
 ```powershell
@@ -108,10 +103,8 @@ docker compose cp db:/tmp/cloudguard-backup.dump "$env:USERPROFILE\Projects\clou
 # 2. Stop the containers. Do NOT add -v (that would delete the database volume).
 docker compose down
 
-# 3. Unpack the new version over the existing folder (.env, .git and caddy-root.crt are not in the ZIP)
-Set-Location "$env:USERPROFILE\Projects"
-Expand-Archive -Path "$env:USERPROFILE\Downloads\cloudguard-final.zip" -DestinationPath . -Force
-Set-Location .\cloudguard
+# 3. Update the checked-out repository (preserve .env and local configuration)
+git pull --ff-only origin main
 
 # 4. Rebuild and start; the backend runs the migration before serving
 docker compose up -d --build
@@ -131,8 +124,10 @@ Prerequisite: Docker Desktop with the WSL2 backend. The stack uses about 400 MB 
 3 GB WSL2 limit.
 
 ```powershell
-Expand-Archive -Path "$env:USERPROFILE\Downloads\cloudguard-final.zip" -DestinationPath "$env:USERPROFILE\Projects"
-Set-Location "$env:USERPROFILE\Projects\cloudguard"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\Projects" | Out-Null
+Set-Location "$env:USERPROFILE\Projects"
+git clone https://github.com/surajshukla-hub/CloudGuard.git cloudguard
+Set-Location .\cloudguard
 Copy-Item .env.example .env
 $bytes = New-Object byte[] 24
 [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
@@ -249,7 +244,7 @@ docker compose --profile eval run --rm eval recovery.py       # outage and recov
 docker compose --profile eval run --rm eval loadtest.py --duration 60 --burst 10   # light load test
 ```
 
-Details, laptop-friendly options and the agent-overhead procedure: [evaluation/README.md](evaluation/README.md).
+Details, low-resource options and the agent-overhead procedure: [evaluation/README.md](evaluation/README.md).
 
 ## Troubleshooting: browser does not trust https://localhost:8443
 
@@ -304,8 +299,13 @@ cd frontend && npm ci && npm run dev                        # http://localhost:5
 | `agent/` | `cloudguard-agent` (metrics, `security/` checks + journal reader, simulator), tests |
 | `agent/packaging/` | `install.sh`, `uninstall.sh`, sudoers rule, hardened systemd unit, example config |
 | `frontend/` | React + TypeScript + Tailwind + Recharts dashboard, Caddyfile |
-| `docs/` | Spec, architecture, threat model, evaluation report, decisions, progress, handoff, checklist, screenshots |
+| `docs/` | Spec, architecture, threat model, evaluation report, decisions, release validation, maintenance notes, checklist, screenshots |
 | `evaluation/` | Verification and evaluation scripts, `storage.sql`, raw results (`results/workspace/`) |
+
+## Development attribution
+
+CloudGuard was directed and locally validated by Suraj Shukla with AI-assisted implementation
+(Claude) and technical review (ChatGPT).
 
 ## License
 

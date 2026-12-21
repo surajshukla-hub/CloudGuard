@@ -2,7 +2,7 @@
 
 A small, reproducible technical evaluation of CloudGuard 1.0.0. Every figure below comes from a
 committed script in `evaluation/`, and the raw outputs are in `evaluation/results/workspace/`.
-Nothing was estimated or edited by hand. Each result is labelled by **where it ran**:
+Results distinguish simulated agents from the real agent and identify the test environment:
 
 | Label | Meaning |
 |---|---|
@@ -11,13 +11,12 @@ Nothing was estimated or edited by hand. Each result is labelled by **where it r
 | **Not executed** | Could not be run in the available environment; see "Limitations" |
 
 ## Environment (all measurements in this report)
-- Development workspace: Linux container on Ubuntu 24.04, **2 vCPU, 8 GB RAM**, no Docker and no
+- Test environment: Linux container on Ubuntu 24.04, **2 vCPU, 8 GB RAM**, no Docker and no
   systemd as PID 1.
 - Stack, mirroring the Compose deployment: Caddy 2.10.2 using the project `Caddyfile` (TLS with its
   internal CA) → uvicorn (one process) running the backend → PostgreSQL 16, plus the alert worker
   (evaluation every 15 s). The load generator ran on the same machine.
-- This is **not** the project owner's laptop (i3-1005G1, WSL2 limited to 3 GB and 2 CPUs).
-  Absolute numbers there will differ; `evaluation/README.md` explains how to repeat the runs.
+- Results are specific to this environment; see `evaluation/README.md` for reproduction steps.
 
 ## 1. API latency and throughput — Simulated
 Script: `loadtest.py` · raw: `20261221T095421Z-load-raw.csv` · summary: `…-load-summary.{md,json}`
@@ -159,16 +158,16 @@ Areas covered:
   the check passes; brute-force threshold (4 vs 5 failures) and deduplication; manual resolve
   followed by a re-open while the attack continues; offline detection and recovery.
 
-The same script runs in CI on every push (plain HTTP).
+The GitHub workflow includes the same script over plain HTTP, subject to successful prerequisite jobs.
 
 ## 7. Real-host validation — Real host
-On the workspace's real Ubuntu 24.04 userland (OpenSSH 9.6p1, sudo 1.9.15p5, systemd-journald 255
+On the Ubuntu 24.04 container userland (OpenSSH 9.6p1, sudo 1.9.15p5, systemd-journald 255
 started by hand because systemd is not PID 1):
 
 | Step | Result |
 |---|---|
 | `install.sh` (only `systemctl` stubbed) | Completed. User `cloudguard` (nologin, no home) in `adm` + `systemd-journal`; `/etc/cloudguard` 0750; key and config 0640 root:cloudguard; key unreadable by other users |
-| Sudoers | `visudo` accepted; `sudo -l` lists only `sshd -T` and `ufw status verbose`; other commands and arguments refused (Batch 2) |
+| Sudoers | `visudo` accepted; `sudo -l` lists only `sshd -T` and `ufw status verbose`; other commands and arguments refused |
 | Unit file | `systemd-analyze verify` exit 0; offline `systemd-analyze security` exposure **5.6 (MEDIUM)**, mostly from the unrestricted capability bounding set (see limitations) |
 | Journal access | First run: agent reported `permission_denied` once (journald started without the boot-time tmpfiles ACLs); after `systemd-tmpfiles --create` it logged "journal readable again" and continued |
 | Real activity | 6 failed and 1 successful SSH login plus 1 sudo command → **8 events**; invalid names ("Summer2024!", "admin", "oracle") withheld; agent's own sudo calls excluded; no command line stored |
@@ -178,13 +177,13 @@ started by hand because systemd is not PID 1):
 | Restart deduplication | Agent restart re-read the journal from its committed cursor: still 8 events, no duplicates |
 | `uninstall.sh` | See the end of section 8 |
 
-## 8. Automated test suites
+## 8. Automated test suites (development test environment)
 | Suite | Tests | Result |
 |---|---|---|
 | Backend (real PostgreSQL 16) | 64 | passed |
 | Agent | 71 | passed |
 | Dashboard (Vitest) + type check + build | 15 | passed |
-| CI end-to-end job | `e2e_check.py` against API + worker + PostgreSQL | added; runs on GitHub |
+| CI end-to-end job | `e2e_check.py` against API + worker + PostgreSQL | configured; initial GitHub run skipped after backend failure |
 
 `uninstall.sh` (real host, only `systemctl` stubbed) removed the `cloudguard` user,
 `/etc/cloudguard` (including the key), `/opt/cloudguard-agent`, `/var/lib/cloudguard`, the sudoers
@@ -197,9 +196,9 @@ rule and the unit file.
 - **Real host is a container, not a VM.** systemd is not PID 1, so the unit's sandbox directives
   were verified statically (`systemd-analyze verify/security`) but not enforced at run time.
   journald was started by hand. A run on a real Ubuntu 24.04 VM is still required (ACCEPTANCE §D).
-- **Not executed here:** the Docker images and Compose stack on Windows (validated by the project
-  owner for Batches 1–2; re-run required for 1.0.0), Windows browser trust of the Caddy CA,
-  Hyper-V/VirtualBox networking, and measurements on the owner's i3 laptop.
+- **Not covered by these measurements:** Windows Compose deployment and browser trust of the
+  Caddy CA for 1.0.0, VM networking, and performance on other hardware. The initial GitHub
+  Actions run passed agent, frontend and Compose jobs, but backend pytest failed and E2E was skipped.
 - Detection correctness covers 12 designed cases; it does not measure accuracy on real attack traffic.
 - Throughput used single-sample batches (the worst case per request); real agents batch backlogs
   of up to 100 samples.

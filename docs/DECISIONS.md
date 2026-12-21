@@ -1,7 +1,6 @@
 # DECISIONS — technical decision log
 
-Status: **A** = approved by the team, **I** = implementation default chosen by Claude within the
-approved architecture (open to review, not an architecture change).
+Status: **A** = architectural decision; **I** = implementation decision.
 
 | ID | Decision | Status |
 |---|---|---|
@@ -23,7 +22,7 @@ approved architecture (open to review, not an architecture change).
 | D-016 | Login throttle: 5 failures per (client IP, username) per 5 min, in-process memory (single API process). Failed-login audit entries store no username | I |
 | D-017 | First admin created via CLI (`python -m app.cli create-user`), password read with `getpass` (never argv); minimum 12 characters; no default credentials | A |
 | D-018 | Dashboard polls every 10–15 s; no WebSockets; no TanStack Query (small `usePolling` hook) | I |
-| D-019 | Ubuntu 24.04 LTS is the initial supported distribution; virtualisation for the real agent VM chosen from Suraj's existing setup (Hyper-V or VirtualBox/Multipass) | A |
+| D-019 | Ubuntu 24.04 LTS is the initial supported distribution; agent validation can use an Ubuntu VM (Hyper-V, VirtualBox or Multipass) | A |
 | D-020 | Dashboard colours: reference data-viz palette (series blue/orange); status colours always paired with icon + text | I |
 | D-021 | Python 3.13 images; dependencies pinned to the versions tested (see `pyproject.toml`, `package-lock.json`) | I |
 | D-022 | Metric alert timing assumes the configured agent interval (`CLOUDGUARD_AGENT_INTERVAL_SECONDS`, 30 s). Agents may report faster (5–30 s) | I |
@@ -42,11 +41,10 @@ approved architecture (open to review, not an architecture change).
 | D-033 | Agent backoff cap lowered from 120 s to 60 s after the recovery experiment showed a recovered agent could stay "offline" for up to 2 min (backlog delivered 35 s → 15 s, offline resolved 48 s → 19 s) | I (evidence: EVALUATION §3) |
 | D-034 | Journal reader resets a cursor that journalctl rejects, and no longer uses `--quiet` so permission problems are detected; state changes are logged once | I (bug fix) |
 | D-035 | Evaluation uses only the public API through Caddy (TLS verified), with temporary simulated servers; a Compose profile `eval` runs the scripts in a locked-down container | I |
-| D-036 | Version 1.0.0 for the final batch; the systemd capability bounding set is left unrestricted (it would also bound the sudo'd root checks and could not be tested without systemd as PID 1) | I |
+| D-036 | Version 1.0.0 for the release; the systemd capability bounding set is left unrestricted (it would also bound the sudo'd root checks and could not be tested without systemd as PID 1) | I |
 
-## Deviations from the original proposal
-- Batch 2: the event kinds are `ssh_failed`, `ssh_success`, `sudo_command`, `sudo_failed`,
+## Scope clarifications
+- Security event kinds are `ssh_failed`, `ssh_success`, `sudo_command`, `sudo_failed`,
   `sudo_denied` ("relevant privilege escalation events" = sudo; `su`/`pkexec` not collected).
-- None in scope (Batch 1). "Repeated authentication failures" moves from agent collection to a server-side
-  rule (approved in the review). Settings page reduced to the Servers page plus CLI user management
-  for Batch 1.
+- Repeated authentication failures are evaluated server-side. Server settings are managed
+  through the Servers page; user management is provided by the CLI.

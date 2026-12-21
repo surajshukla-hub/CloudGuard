@@ -23,9 +23,9 @@ each with its own router; shared pieces live in `app/{db,models,deps,security,au
   `received_at` = server clock; unique `(server_id, sample_id)`; index `(server_id, collected_at DESC)`)
 - `alert_rules` (seeded; metric|heartbeat, threshold, clear threshold, duration, severity)
 - `alerts` (fingerprint `rule_key:server_id`; partial unique index on fingerprint where status ≠ resolved)
-- `check_results` (Batch 2: one row per check per assessment run; status, reason, summary,
+- `check_results` (one row per check per assessment run; status, reason, summary,
   evidence JSONB ≤ 16 KB, `collected_at`/`received_at`; unique `(server_id, assessment_id, check_id)`)
-- `security_events` (Batch 2: kind, occurred_at, source_ip INET, username only for existing
+- `security_events` (kind, occurred_at, source_ip INET, username only for existing
   accounts, user_valid, auth_method, target_user; unique `(server_id, event_id)`)
 - `servers.service_allowlist` (JSONB, e.g. `["tcp/22"]`), `alerts.subject` (check id or source IP),
   `alert_rules.quiet_seconds`
@@ -46,7 +46,7 @@ ranges, timezone-aware timestamps, ≤ 200 samples) → drop samples > 120 s in 
 the SPA; every non-GET request must send `X-CSRF-Token`. Admin-only: register/rotate/revoke/delete
 servers, create users, acknowledge/resolve alerts.
 
-**Security ingest** (Batch 2, same key auth and window rules):
+**Security ingest** (same key auth and window rules):
 `POST /ingest/assessments` stores one assessment (≤ 6 checks, fixed check ids, enumerated statuses
 and reasons); for `listening_services` the server computes the status from the reported sockets and
 the server's allowlist. `POST /ingest/events` stores up to 500 minimised events; names of
@@ -69,7 +69,7 @@ retry with exponential backoff (5 s → 60 s, jitter); 401/403 → retry every 6
 the batch (cannot succeed). TLS verification always on (system CAs or `ca_cert`); plain HTTP only to
 loopback. Environment proxies are ignored.
 
-## Agent privilege model (Batch 2)
+## Agent privilege model
 The agent runs as system user `cloudguard` (no shell, no home) under a hardened systemd unit
 (`ProtectSystem=full`, `ProtectHome`, `PrivateTmp`, kernel/cgroup/clock protection, restricted
 address families). Read access to the journal comes from the `adm` and `systemd-journal` groups.

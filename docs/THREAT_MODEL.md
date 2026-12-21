@@ -45,7 +45,7 @@ only), network attacker between agent and server, Internet attacker probing SSH 
 | 13 | Ingest flooding (D) | 1 MB request cap at Caddy; batch limits (200 samples, 500 events); per-request validation | E (burst load test) | No per-key rate limit; a valid key can load the API (see evaluation) |
 | 14 | Database exposure (I) | Not published on the host; password from `.env` (git-ignored); least-privilege containers | M | Single shared DB role for the API and the worker |
 | 15 | Missing audit trail (R) | Audit log for logins, failed logins (no username), user creation, key register/rotate/revoke, server delete, allowlist changes and alert actions | T | No audit-log viewer in the UI (SQL only) |
-| 16 | CA key compromise (S) | CA stored in the `caddy_data` volume, readable only by root in the container | M | Anyone with Docker access on the laptop can read it |
+| 16 | CA key compromise (S) | CA stored in the `caddy_data` volume, readable only by root in the container | M | Anyone with Docker access on the deployment host can read it |
 
 ## Out of scope
 A fully compromised monitored host; a malicious administrator; attacks on Docker Desktop or the
