@@ -1,0 +1,120 @@
+name: cloudguard
+
+x-backend-env: &backend-env
+  CLOUDGUARD_DATABASE_URL: postgresql+psycopg://cloudguard:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/cloudguard
+  CLOUDGUARD_COOKIE_SECURE: "true"
+  CLOUDGUARD_METRIC_RETENTION_DAYS: ${CLOUDGUARD_METRIC_RETENTION_DAYS:-14}
+  CLOUDGUARD_EVENT_RETENTION_DAYS: ${CLOUDGUARD_EVENT_RETENTION_DAYS:-30}
+  CLOUDGUARD_ASSESSMENT_RETENTION_DAYS: ${CLOUDGUARD_ASSESSMENT_RETENTION_DAYS:-30}
+  CLOUDGUARD_ASSESSMENT_STALE_SECONDS: ${CLOUDGUARD_ASSESSMENT_STALE_SECONDS:-2700}
+  CLOUDGUARD_LOG_LEVEL: ${CLOUDGUARD_LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cloudguard
+      POSTGRES_USER: cloudguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudguard -d cloudguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # No published port: only the backend and worker can reach the database.
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend-env
+    # Migrations run before the API starts; the worker waits for this service to be healthy.
+    command: >-
+      sh -c "alembic upgrade head &&
+             exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+             --proxy-headers --forwarded-allow-ips='*' --no-server-header"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 10
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend-env
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      CLOUDGUARD_EXTRA_SITE: ${CLOUDGUARD_EXTRA_SITE:-}
+    ports:
+      - "127.0.0.1:${CLOUDGUARD_HTTPS_PORT:-8443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Simulated agents (opt-in profile). Talks to Caddy over HTTPS inside the Compose
+  # network and verifies the certificate against Caddy's internal root CA.
+  simulator:
+    profiles: ["sim"]
+    build: ./agent
+    environment:
+      CLOUDGUARD_SERVER_URL: https://caddy
+      CLOUDGUARD_CA_CERT: /caddy-data/caddy/pki/authorities/local/root.crt
+      CLOUDGUARD_API_KEY: ${CLOUDGUARD_API_KEY:-}
+      CLOUDGUARD_INTERVAL: ${CLOUDGUARD_INTERVAL:-30}
+      CLOUDGUARD_ASSESSMENT_INTERVAL: ${CLOUDGUARD_ASSESSMENT_INTERVAL:-900}
+    # Caddy keeps its CA under 0700 directories owned by root, so this container runs as
+    # root to read the public root certificate. It is otherwise locked down: read-only
+    # filesystem, no capabilities, no host mounts, and the CA volume is mounted read-only.
+    user: "0:0"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./caddy-root.crt:/caddy-data/caddy/pki/authorities/local/root.crt:ro
+    depends_on:
+      - caddy
+
+  # Verification and evaluation scripts (opt-in profile). Uses the agent image (httpx,
+  # psutil, agent code), reaches the API only through Caddy over verified HTTPS, and writes
+  # reports to ./evaluation/results. Example:
+  #   docker compose --profile eval run --rm eval e2e_check.py
+  eval:
+    profiles: ["eval"]
+    build: ./agent
+    entrypoint: ["python", "-u"]
+    command: ["e2e_check.py", "--help"]
+    working_dir: /evaluation
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    user: "0:0"  # same reason as the simulator: Caddy's CA directory is root-only
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./caddy-root.crt:/caddy-data/caddy/pki/authorities/local/root.crt:ro
+      - ./evaluation:/evaluation
+    depends_on:
+      - caddy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+

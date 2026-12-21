@@ -1,0 +1,105 @@
+{
+  "label": "workspace: 2 vCPU container, Caddy TLS + uvicorn + PostgreSQL 16",
+  "target": "https://caddy",
+  "started_at": "2026-12-21T09:57:15.132166+00:00",
+  "interval_s": 10.0,
+  "observe_s": 240,
+  "cases": [
+    {
+      "case": "cpu_sustained_95",
+      "expected": "cpu_high",
+      "observed": "cpu_high",
+      "correct": true,
+      "delay_s": 93.5,
+      "design": "~90-120 s coverage + <= 15 s evaluation"
+    },
+    {
+      "case": "mem_sustained_92",
+      "expected": "mem_high",
+      "observed": "mem_high",
+      "correct": true,
+      "delay_s": 93.5,
+      "design": "~90-120 s coverage + <= 15 s evaluation"
+    },
+    {
+      "case": "disk_95",
+      "expected": "disk_high",
+      "observed": "disk_high",
+      "correct": true,
+      "delay_s": 3.4,
+      "design": "<= 15 s evaluation"
+    },
+    {
+      "case": "ssh_5_failures",
+      "expected": "ssh_bruteforce",
+      "observed": "ssh_bruteforce",
+      "correct": true,
+      "delay_s": 3.4,
+      "design": "<= 15 s evaluation"
+    },
+    {
+      "case": "check_failed",
+      "expected": "check_failed",
+      "observed": "check_failed",
+      "correct": true,
+      "delay_s": 3.4,
+      "design": "<= 15 s evaluation"
+    },
+    {
+      "case": "agent_silent",
+      "expected": "server_offline",
+      "observed": "server_offline",
+      "correct": true,
+      "delay_s": 93.4,
+      "design": "90 s + <= 15 s evaluation"
+    },
+    {
+      "case": "neg_cpu_spike_30s",
+      "expected": "no alert",
+      "observed": "no alert",
+      "correct": true,
+      "delay_s": null,
+      "design": "3 high samples, then normal"
+    },
+    {
+      "case": "neg_ssh_4_failures",
+      "expected": "no alert",
+      "observed": "no alert",
+      "correct": true,
+      "delay_s": null,
+      "design": "4 failures in 5 minutes"
+    },
+    {
+      "case": "neg_replayed_history",
+      "expected": "no alert",
+      "observed": "no alert",
+      "correct": true,
+      "delay_s": null,
+      "design": "20 high samples from 1 h ago delivered late"
+    },
+    {
+      "case": "neg_unknown_check",
+      "expected": "no alert",
+      "observed": "no alert",
+      "correct": true,
+      "delay_s": null,
+      "design": "unknown (permission_denied)"
+    },
+    {
+      "case": "neg_stale_failed_check",
+      "expected": "no alert",
+      "observed": "no alert",
+      "correct": true,
+      "delay_s": null,
+      "design": "failed result collected 2 h ago"
+    },
+    {
+      "case": "neg_disk_89",
+      "expected": "no alert",
+      "observed": "no alert",
+      "correct": true,
+      "delay_s": null,
+      "design": "just below the 90 % threshold"
+    }
+  ]
+}

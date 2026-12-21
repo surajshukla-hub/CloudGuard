@@ -1,0 +1,42 @@
+[project]
+name = "cloudguard-backend"
+version = "1.0.0"
+description = "CloudGuard central API, alert evaluator and CLI"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.168.3",
+    "starlette==1.7.0",
+    "uvicorn[standard]==0.54.0",
+    "SQLAlchemy==2.1.10",
+    "psycopg[binary]==3.3.10",
+    "alembic==1.20.1",
+    "pydantic==2.13.5",
+    "pydantic-settings>=2.6",
+    "argon2-cffi==25.1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1", "httpx==0.29.0", "ruff==0.17.8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S104", "E501"]
+"alembic/versions/*" = ["E501"]

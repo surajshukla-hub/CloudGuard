@@ -1,0 +1,13 @@
+{
+  "label": "real agent 1.0.0, Ubuntu 24.04 userland (workspace container, 2 vCPU), interval 30 s, checks every 900 s, journald events; window includes one assessment",
+  "pid": 11558,
+  "cmdline": "/opt/cloudguard-agent/venv/bin/python3 /opt/cloudguard-agent/venv/bin/cloudguard-agent run --config /etc/cloudguard/agent.toml",
+  "duration_s": 960.4,
+  "samples": 192,
+  "cpu_count": 2,
+  "cpu_avg_pct_of_one_core": 0.671,
+  "cpu_sample_max_pct": 0.6,
+  "rss_mean_mb": 32.9,
+  "rss_max_mb": 32.91,
+  "child_processes_seen": 1
+}

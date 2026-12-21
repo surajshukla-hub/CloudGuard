@@ -1,0 +1,8 @@
+# /etc/sudoers.d/cloudguard-agent  (installed by install.sh: owner root, mode 0440, checked
+# with "visudo -cf" before activation)
+#
+# The CloudGuard agent runs as the unprivileged user "cloudguard". It may run exactly these
+# two read-only commands as root, with exactly these arguments, and nothing else.
+# Everything else (metrics, sockets, file modes, updates, journal) needs no root.
+Defaults:cloudguard !lecture
+cloudguard ALL=(root) NOPASSWD: /usr/sbin/sshd -T, /usr/sbin/ufw status verbose

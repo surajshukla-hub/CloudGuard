@@ -1,0 +1,29 @@
+# Secrets and local configuration (never commit)
+.env
+.env.*
+!.env.example
+*.key
+keys*.txt
+caddy-root*.crt
+*.dump
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node / build output
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Local run output (committed evaluation results live in evaluation/results/<environment>/)
+e2e-results/
+*.log
+
+cloudguard-root*.crt

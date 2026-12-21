@@ -1,0 +1,171 @@
+{
+  "label": "workspace: 2 vCPU container, Caddy TLS + uvicorn (1 process) + PostgreSQL 16, client on same host",
+  "target": "https://caddy",
+  "finished_at": "2026-12-21T09:54:21.190192+00:00",
+  "duration_s": 120,
+  "interval_s": 10,
+  "burst_s": 20,
+  "summary": [
+    {
+      "agents": 1,
+      "phase": "burst",
+      "endpoint": "metrics",
+      "requests": 3025,
+      "errors": 0,
+      "req_per_s": 151.3,
+      "p50_ms": 6.0,
+      "p95_ms": 10.4,
+      "p99_ms": 13.1,
+      "max_ms": 125.4
+    },
+    {
+      "agents": 1,
+      "phase": "steady",
+      "endpoint": "assessments",
+      "requests": 1,
+      "errors": 0,
+      "req_per_s": 0.0,
+      "p50_ms": 18.5,
+      "p95_ms": 18.5,
+      "p99_ms": 18.5,
+      "max_ms": 18.5
+    },
+    {
+      "agents": 1,
+      "phase": "steady",
+      "endpoint": "events",
+      "requests": 4,
+      "errors": 0,
+      "req_per_s": 0.0,
+      "p50_ms": 9.2,
+      "p95_ms": 11.5,
+      "p99_ms": 11.8,
+      "max_ms": 11.8
+    },
+    {
+      "agents": 1,
+      "phase": "steady",
+      "endpoint": "metrics",
+      "requests": 12,
+      "errors": 0,
+      "req_per_s": 0.1,
+      "p50_ms": 14.9,
+      "p95_ms": 21.4,
+      "p99_ms": 21.9,
+      "max_ms": 22.0
+    },
+    {
+      "agents": 5,
+      "phase": "burst",
+      "endpoint": "metrics",
+      "requests": 3059,
+      "errors": 0,
+      "req_per_s": 152.9,
+      "p50_ms": 31.3,
+      "p95_ms": 49.6,
+      "p99_ms": 59.9,
+      "max_ms": 75.5
+    },
+    {
+      "agents": 5,
+      "phase": "steady",
+      "endpoint": "assessments",
+      "requests": 5,
+      "errors": 0,
+      "req_per_s": 0.0,
+      "p50_ms": 38.6,
+      "p95_ms": 48.2,
+      "p99_ms": 48.3,
+      "max_ms": 48.4
+    },
+    {
+      "agents": 5,
+      "phase": "steady",
+      "endpoint": "events",
+      "requests": 20,
+      "errors": 0,
+      "req_per_s": 0.2,
+      "p50_ms": 8.8,
+      "p95_ms": 11.8,
+      "p99_ms": 13.4,
+      "max_ms": 13.7
+    },
+    {
+      "agents": 5,
+      "phase": "steady",
+      "endpoint": "metrics",
+      "requests": 60,
+      "errors": 0,
+      "req_per_s": 0.5,
+      "p50_ms": 13.6,
+      "p95_ms": 18.0,
+      "p99_ms": 20.5,
+      "max_ms": 22.7
+    },
+    {
+      "agents": 10,
+      "phase": "burst",
+      "endpoint": "metrics",
+      "requests": 2974,
+      "errors": 0,
+      "req_per_s": 148.6,
+      "p50_ms": 64.8,
+      "p95_ms": 101.8,
+      "p99_ms": 121.5,
+      "max_ms": 263.1
+    },
+    {
+      "agents": 10,
+      "phase": "steady",
+      "endpoint": "assessments",
+      "requests": 10,
+      "errors": 0,
+      "req_per_s": 0.1,
+      "p50_ms": 89.0,
+      "p95_ms": 106.4,
+      "p99_ms": 107.1,
+      "max_ms": 107.3
+    },
+    {
+      "agents": 10,
+      "phase": "steady",
+      "endpoint": "events",
+      "requests": 40,
+      "errors": 0,
+      "req_per_s": 0.3,
+      "p50_ms": 9.8,
+      "p95_ms": 14.3,
+      "p99_ms": 16.1,
+      "max_ms": 16.8
+    },
+    {
+      "agents": 10,
+      "phase": "steady",
+      "endpoint": "metrics",
+      "requests": 120,
+      "errors": 0,
+      "req_per_s": 1.0,
+      "p50_ms": 13.5,
+      "p95_ms": 18.6,
+      "p99_ms": 23.8,
+      "max_ms": 23.9
+    }
+  ],
+  "api_resources": {
+    "1": {
+      "api_cpu_mean_pct": 9.5,
+      "api_cpu_max_pct": 74.0,
+      "api_rss_max_mb": 88.8
+    },
+    "5": {
+      "api_cpu_mean_pct": 11.9,
+      "api_cpu_max_pct": 88.0,
+      "api_rss_max_mb": 90.5
+    },
+    "10": {
+      "api_cpu_mean_pct": 11.3,
+      "api_cpu_max_pct": 82.9,
+      "api_rss_max_mb": 92.9
+    }
+  }
+}

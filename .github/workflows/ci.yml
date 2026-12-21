@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cloudguard
+          POSTGRES_PASSWORD: cloudguard
+          POSTGRES_DB: cloudguard_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cloudguard" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      CLOUDGUARD_TEST_DATABASE_URL: postgresql+psycopg://cloudguard:cloudguard@localhost:5432/cloudguard_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest
+      - name: Migrations match models
+        env:
+          CLOUDGUARD_DATABASE_URL: postgresql+psycopg://cloudguard:cloudguard@localhost:5432/cloudguard_test
+        run: alembic upgrade head && alembic check
+
+  agent:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    # Full API + worker + PostgreSQL, exercised over HTTP by evaluation/e2e_check.py
+    # (TLS checks are skipped here; they run against Caddy in local validation).
+    runs-on: ubuntu-24.04
+    needs: [backend, agent]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cloudguard
+          POSTGRES_PASSWORD: cloudguard
+          POSTGRES_DB: cloudguard
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cloudguard" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    env:
+      CLOUDGUARD_DATABASE_URL: postgresql+psycopg://cloudguard:cloudguard@localhost:5432/cloudguard
+      CLOUDGUARD_COOKIE_SECURE: "false"
+      CG_ADMIN_USER: ci-admin
+      CG_VIEWER_USER: ci-viewer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ./backend ./agent
+      - name: Lint evaluation scripts
+        run: pip install ruff==0.17.8 && ruff check evaluation && ruff format --check evaluation
+      - name: Start API and worker
+        working-directory: backend
+        run: |
+          echo "CG_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          echo "CG_VIEWER_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          alembic upgrade head
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../api.log 2>&1 &
+          nohup python -m app.worker > ../worker.log 2>&1 &
+      - name: Create users
+        working-directory: backend
+        run: |
+          CLOUDGUARD_NEW_PASSWORD="$CG_ADMIN_PASSWORD" python -m app.cli create-user --username ci-admin --role admin
+          CLOUDGUARD_NEW_PASSWORD="$CG_VIEWER_PASSWORD" python -m app.cli create-user --username ci-viewer --role viewer
+      - name: End-to-end verification
+        run: python evaluation/e2e_check.py --base http://127.0.0.1:8000 --out e2e-results
+      - name: Logs and report
+        if: always()
+        run: cat e2e-results/*.md api.log worker.log 2>/dev/null | tail -150
+
+  compose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose file
+        run: POSTGRES_PASSWORD=ci docker compose --profile sim config -q
+      - name: Build images
+        run: POSTGRES_PASSWORD=ci docker compose --profile sim build

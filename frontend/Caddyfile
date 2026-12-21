@@ -1,0 +1,39 @@
+{
+	# Lab/portfolio setup: Caddy's internal CA issues the certificate. Browsers and
+	# agents must trust its root (see README). Nothing ever disables verification.
+	local_certs
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+# "localhost" for the browser on the host machine, "caddy" for agents inside the
+# Compose network, plus optional extra names (e.g. a LAN IP) via CLOUDGUARD_EXTRA_SITE.
+https://localhost https://caddy {$CLOUDGUARD_EXTRA_SITE} {
+	tls internal
+
+	encode zstd gzip
+
+	header {
+		# HSTS intentionally omitted: it would pin "localhost" to HTTPS in the browser and
+		# break the Vite dev server. Add it when deploying under a real domain.
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy backend:8000
+	}
+
+	# Strict CSP for the dashboard. (/api/docs is excluded because Swagger UI loads from a CDN.)
+	handle {
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

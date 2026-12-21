@@ -1,0 +1,41 @@
+# /etc/systemd/system/cloudguard-agent.service  (installed by install.sh)
+[Unit]
+Description=CloudGuard monitoring agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cloudguard
+Group=cloudguard
+# adm + systemd-journal: read authentication events from the journal without root.
+SupplementaryGroups=adm systemd-journal
+ExecStart=/opt/cloudguard-agent/venv/bin/cloudguard-agent run --config /etc/cloudguard/agent.toml
+Restart=on-failure
+RestartSec=10
+StateDirectory=cloudguard
+StateDirectoryMode=0700
+UMask=0077
+
+# Privilege model (DECISIONS D-024): the agent itself never runs as root. Two read-only
+# checks (sshd -T, ufw status verbose) run through sudo, restricted by the exact-argument
+# rule in /etc/sudoers.d/cloudguard-agent. NoNewPrivileges=true would make sudo fail, so
+# it is intentionally not set; the sudoers rule is the boundary instead.
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

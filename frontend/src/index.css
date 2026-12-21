@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Chart roles (reference data-viz palette, light mode). Text never uses series colors. */
+:root {
+  --surface-1: #ffffff;
+  --page: #f5f6f8;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+}
+
+body {
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

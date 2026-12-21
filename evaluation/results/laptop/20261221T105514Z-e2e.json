@@ -1,0 +1,251 @@
+{
+  "target": "https://caddy",
+  "finished_at": "2026-12-21T10:55:14.751945+00:00",
+  "counts": {
+    "PASS": 39,
+    "FAIL": 0,
+    "SKIP": 1
+  },
+  "results": [
+    {
+      "area": "TLS",
+      "check": "certificate verifies against the configured CA",
+      "status": "PASS",
+      "detail": "TLSv1.3, subject '', SAN ['caddy']"
+    },
+    {
+      "area": "TLS",
+      "check": "protocol is TLS 1.2 or newer",
+      "status": "PASS",
+      "detail": "TLSv1.3"
+    },
+    {
+      "area": "TLS",
+      "check": "untrusted clients are rejected (no CA -> verification error)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "TLS",
+      "check": "TLS 1.0/1.1 refused",
+      "status": "PASS",
+      "detail": "SSLError"
+    },
+    {
+      "area": "TLS",
+      "check": "API not served over plain HTTP",
+      "status": "PASS",
+      "detail": "port 80: ConnectError"
+    },
+    {
+      "area": "Headers",
+      "check": "dashboard has a strict Content-Security-Policy",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Headers",
+      "check": "X-Frame-Options DENY and nosniff",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Headers",
+      "check": "Referrer-Policy no-referrer",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Headers",
+      "check": "no Server banner",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Headers",
+      "check": "API responses are not cached",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Auth",
+      "check": "unauthenticated API access refused",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Auth",
+      "check": "wrong password refused",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Auth",
+      "check": "session cookie is HttpOnly and SameSite=Strict",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Auth",
+      "check": "session cookie is Secure",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "CSRF",
+      "check": "state change without CSRF token refused",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "RBAC",
+      "check": "viewer checks",
+      "status": "SKIP",
+      "detail": "no viewer credentials supplied"
+    },
+    {
+      "area": "Keys",
+      "check": "agent key is never returned after registration",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Keys",
+      "check": "valid key accepted",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Keys",
+      "check": "rotation: old key rejected, new key accepted",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Keys",
+      "check": "revocation: key rejected and server marked revoked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Keys",
+      "check": "malformed and forged keys rejected",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Idempotency",
+      "check": "re-sent metric sample counted as duplicate",
+      "status": "PASS",
+      "detail": "{\"accepted\": 0, \"duplicates\": 1, \"rejected\": 0}"
+    },
+    {
+      "area": "Ingest",
+      "check": "samples outside the time window rejected",
+      "status": "PASS",
+      "detail": "{\"accepted\": 0, \"duplicates\": 0, \"rejected\": 2}"
+    },
+    {
+      "area": "Dedup",
+      "check": "re-sent security event counted as duplicate",
+      "status": "PASS",
+      "detail": "{'accepted': 1, 'duplicates': 0, 'rejected': 0} then {'accepted': 0, 'duplicates': 1, 'rejected': 0}"
+    },
+    {
+      "area": "Privacy",
+      "check": "attempted name of a non-existent account is not stored",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Ingest",
+      "check": "unknown fields (e.g. raw log text) refused",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Assessments",
+      "check": "unknown result stored with reason and shown as unknown",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Assessments",
+      "check": "unknown result opens no alert",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Assessments",
+      "check": "2-hour-old assessment flagged stale",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Assessments",
+      "check": "stale failed result opens no alert",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Alerts",
+      "check": "fresh failed check opens a warning alert",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Alerts",
+      "check": "acknowledgement recorded with user and time",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Recovery",
+      "check": "acknowledged alert auto-resolves when the check passes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Brute force",
+      "check": "4 failures in 5 minutes do not alert",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Brute force",
+      "check": "5th failure opens a critical alert for the source IP",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Brute force",
+      "check": "continued attack does not duplicate the alert",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Alerts",
+      "check": "manual resolution recorded",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Alerts",
+      "check": "manually resolved alert re-opens while the attack is still in the window",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Offline",
+      "check": "missing heartbeat opens a critical offline alert after > 90 s",
+      "status": "PASS",
+      "detail": "after 106 s"
+    },
+    {
+      "area": "Recovery",
+      "check": "offline alert auto-resolves when the agent reports again",
+      "status": "PASS",
+      "detail": "after 14 s"
+    }
+  ]
+}

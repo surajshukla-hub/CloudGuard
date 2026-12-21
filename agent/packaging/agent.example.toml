@@ -1,0 +1,17 @@
+# /etc/cloudguard/agent.toml  (owner root, group cloudguard, mode 0640) - written by install.sh
+server_url = "https://192.168.56.1:8443"
+
+# Key file (owner root, group cloudguard, mode 0640). Never put the key on a command line.
+api_key_file = "/etc/cloudguard/agent.key"
+
+# Root certificate of the CloudGuard server (Caddy's internal CA in the lab setup).
+ca_cert = "/etc/cloudguard/ca.crt"
+
+interval = 30               # metrics, seconds (5-30)
+buffer_max = 120            # samples kept while the server is unreachable (~1 h)
+
+# Batch 2: security monitoring
+security_checks = true
+assessment_interval = 900   # seconds between security assessments (60-86400)
+collect_events = true       # SSH and sudo events from the systemd journal
+state_dir = "/var/lib/cloudguard"
